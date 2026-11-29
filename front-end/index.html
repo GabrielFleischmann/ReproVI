@@ -1,12 +1,88 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>ReproVI</title>
 </head>
 <body>
 
+    <div id="painelEstatisticas" class="painel-estatisticas-container">
+
+        <h3 class="painel-estatisticas-titulo">Estatísticas</h3>
+
+        <nav id="menuEstatisticas" class="navbar-estatisticas-container">
+            <button id="btnVideo" class="aba ativa" type="button">Vídeo</button>
+            <button id="btnAudio" class="aba" type="button">Áudio</button>
+        </nav>
+
+        <div id="estatisticasVideo" class="estatisticas-conteudo">
+            <table>
+                <tr>
+                    <td>Buffer Level</td>
+                    <td id="bufferLevelVideo">0.0 s</td>
+                </tr>
+                <tr>
+                    <td>Bitrate (Download)</td>
+                    <td id="bitrateVideo">0 kbps</td>
+                </tr>
+                <tr>
+                    <td>Resolução de Vídeo</td>
+                    <td id="resolucaoVideo">000x000</td>
+                </tr>
+                <tr>
+                    <td>Framerate</td>
+                    <td id="framerateVideo">0 fps</td>
+                </tr>
+                <tr>
+                    <td>Framedrop</td>
+                    <td id="framedropVideo">0</td>
+                </tr>
+                <tr>
+                    <td>Codec</td>
+                    <td id="codecVideo">video/format</td>
+                </tr>
+                <tr>
+                    <td>Duração do Segmento</td>
+                    <td id="duracaoSegmentoVideo">0.00 s</td>
+                </tr>
+            </table>
+
+        </div>
+
+        <div id="estatisticas-audio" class="estatisticas-conteudo hide">
+            <table>
+                <tr>
+                    <td>Buffer Level</td>
+                    <td id="bufferLevelAudio">0.0 s</td>
+                </tr>
+                <tr>
+                    <td>Bitrate (Download)</td>
+                    <td id="bitrateAudio">0 kbps</td>
+                </tr>
+                <tr>
+                    <td>Framerate</td>
+                    <td id="framerateAudio">0 fps</td>
+                </tr>
+                <tr>
+                    <td>Framedrop</td>
+                    <td id="framedropAudio">0</td>
+                </tr>
+                <tr>
+                    <td>Codec</td>
+                    <td id="codecAudio">audio/format</td>
+                </tr>
+                <tr>
+                    <td>Duração do Segmento</td>
+                    <td id="duracaoSegmentoAudio">0.00 s</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+    <script src="main.js"></script>
 </body>
 </html>
