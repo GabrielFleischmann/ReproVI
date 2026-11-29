@@ -1,12 +1,118 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded&display=block">
     <title>ReproVI</title>
 </head>
 <body>
+    <div class="main-content">
+        <header class="topo">
+            <span class="marca">ReproVI</span>
+            <form id="formUrl" class="form-url" novalidate>
+                <label for="urlVideo" class="form-url-rotulo">URL do vídeo</label>
+                <div class="form-url-campo">
+                    <input type="url" id="urlVideo" name="urlVideo" inputmode="url" autocomplete="url"
+                        placeholder="https://exemplo.com/video/manifest.mpd"
+                        value="https://dash.akamaized.net/akamai/bbb_30fps/bbb_30fps.mpd"
+                        aria-describedby="urlStatus">
+                    <button type="submit" class="botao-carregar">Carregar vídeo</button>
+                </div>
+                <p id="urlStatus" class="form-url-status" role="status" aria-live="polite"></p>
+            </form>
+        </header>
 
+        <div class="align-content">
+            <div id="reprodutor">
+                <video id="video" playsinline></video>
+
+                <div class="controles">
+                    <input type="range" id="progresso" value="0" step="any" aria-label="Progresso">
+
+                    <div>
+                        <button id="btnPlay" class="button-video" aria-label="Reproduzir">play_arrow</button>
+                        <span id="tempo">0:00 / 0:00</span>
+
+                        <button id="btnMudo" class="button-video" aria-label="Silenciar">volume_up</button>
+                        <input type="range" id="volume" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+
+                        <div class="opcao">
+                            <button id="btnVelocidade" class="texto button-video" aria-label="Velocidade">1x</button>
+                            <ul class="menu" id="menuVelocidade"></ul>
+                        </div>
+
+                        <div class="opcao">
+                            <button id="btnQualidade" class="button-video" aria-label="Qualidade">settings</button>
+                            <ul class="menu" id="menuQualidade"></ul>
+                        </div>
+
+                        <button id="btnBuffer" class="button-video texto toggle-buffer" type="button" aria-pressed="false" aria-label="Ligar/desligar buffer">
+                            <span class="rotulo">Buffer</span> <span class="estado">OFF</span>
+                        </button>
+
+                        <button id="btnTela" class="button-video" aria-label="Tela cheia">fullscreen</button>
+                    </div>
+                </div>
+            </div>
+
+            <aside id="painelEstatisticas" class="painel-estatisticas-container">
+                <h3 class="painel-estatisticas-titulo">Estatísticas</h3>
+
+                <table class="tabela-estatisticas">
+                    <thead>
+                        <tr>
+                            <th scope="col"><span class="sr-only">Métrica</span></th>
+                            <th scope="col">Vídeo</th>
+                            <th scope="col">Áudio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">Buffer Level</th>
+                            <td id="bufferLevelVideo">0.0 s</td>
+                            <td id="bufferLevelAudio">0.0 s</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Bitrate (Download)</th>
+                            <td id="bitrateVideo">0 kbps</td>
+                            <td id="bitrateAudio">0 kbps</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Resolução</th>
+                            <td id="resolucaoVideo">000x000</td>
+                            <td class="vazio" aria-label="Não se aplica">—</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Framerate</th>
+                            <td id="framerateVideo">0 fps</td>
+                            <td id="framerateAudio">0 fps</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Framedrop</th>
+                            <td id="framedropVideo">0</td>
+                            <td id="framedropAudio">0</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Codec</th>
+                            <td id="codecVideo">video/format</td>
+                            <td id="codecAudio">audio/format</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">Duração do Segmento</th>
+                            <td id="duracaoSegmentoVideo">0.00 s</td>
+                            <td id="duracaoSegmentoAudio">0.00 s</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </aside>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js"></script>
+    <script src="js/player.js"></script>
 </body>
 </html>
