@@ -18,6 +18,7 @@ const urlStatus = document.getElementById("urlStatus");
 
 const API_BASE = "http://localhost:8080";
 const API_PROXY = `${API_BASE}/api/proxy/`;
+const API_BUFFER = `${API_BASE}/api/buffer`;
 
 let arrastando = false;
 let timerControles;
@@ -32,12 +33,27 @@ function viaProxy(url) {
 
 const player = dashjs.MediaPlayer().create();
 player.extend("RequestModifier", () => ({
-    modifyRequestURL: url => viaProxy(url),
-    modifyRequestHeader: xhr => {
-        xhr.setRequestHeader("X-Buffer", bufferAtivo ? "on" : "off");
-        return xhr;
-    }
+    modifyRequestURL: url => viaProxy(url)
 }), true);
+// Buffer do dash.js: mínimo quando o buffer está OFF, padrão do dash.js quando está ON
+const BUFFER_PLAYER_MINIMO = {
+    stableBufferTime: 1,
+    bufferTimeAtTopQuality: 1,
+    bufferTimeAtTopQualityLongForm: 1,
+    bufferToKeep: 0
+};
+const BUFFER_PLAYER_PADRAO = {
+    stableBufferTime: 12,
+    bufferTimeAtTopQuality: 30,
+    bufferTimeAtTopQualityLongForm: 60,
+    bufferToKeep: 20
+};
+
+function configurarBufferPlayer(ativo) {
+    player.updateSettings({ streaming: { buffer: ativo ? BUFFER_PLAYER_PADRAO : BUFFER_PLAYER_MINIMO } });
+}
+
+configurarBufferPlayer(false);
 player.initialize(video, urlVideo.value, false);
 
 function formatarTempo(segundos) {
@@ -241,10 +257,29 @@ document.addEventListener("fullscreenchange", () => {
     btnTela.setAttribute("aria-label", cheia ? "Sair da tela cheia" : "Tela cheia");
 });
 
-btnBuffer.addEventListener("click", () => {
-    bufferAtivo = !bufferAtivo;
+async function alterarBuffer(ativo) {
+    const resposta = await fetch(API_BUFFER, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ativo })
+    });
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    const status = await resposta.json();
+    bufferAtivo = status.ativo;
+    configurarBufferPlayer(bufferAtivo);
     atualizarBotaoBuffer();
-    document.dispatchEvent(new CustomEvent("bufferToggle", { detail: { ativo: bufferAtivo, player } }));
+    document.dispatchEvent(new CustomEvent("bufferToggle", { detail: { ativo: bufferAtivo, status, player } }));
+}
+
+btnBuffer.addEventListener("click", async () => {
+    btnBuffer.disabled = true;
+    try {
+        await alterarBuffer(!bufferAtivo);
+    } catch {
+        mostrarStatus("Não foi possível alterar o buffer. Confira se o backend está rodando.", "erro");
+    } finally {
+        btnBuffer.disabled = false;
+    }
 });
 
 formUrl.addEventListener("submit", e => {
@@ -284,3 +319,5 @@ document.addEventListener("keydown", e => {
 
 preencherBarra(volume);
 atualizarBotaoBuffer();
+// O buffer começa desligado: garante que o backend também esteja OFF ao abrir a página
+alterarBuffer(false).catch(() => {});
