@@ -1,9 +1,11 @@
 package com.ReproVI.midiaplayer.service;
 import java.io.IOException;
-import java.net.*;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.time.Duration;
 import org.springframework.stereotype.Service;
-import com.ReproVI.midiaplayer.buffer.PreCarregador;
 import com.ReproVI.midiaplayer.buffer.SegmentoBuffer;
 
 @Service
@@ -13,18 +15,33 @@ public class ProxyService {
 
     private final HttpClient httpClient;
     private final SegmentoBuffer buffer;
-    private final PreCarregador preCarregador;
 
-    public ProxyService(HttpClient httpClient, SegmentoBuffer buffer, PreCarregador preCarregador) {
+    // O buffer começa desligado; só é ligado por requisição do usuário (POST /api/buffer)
+    private volatile boolean bufferAtivo = false;
+
+    public ProxyService(HttpClient httpClient, SegmentoBuffer buffer) {
         this.httpClient = httpClient;
         this.buffer = buffer;
-        this.preCarregador = preCarregador;
     }
 
-    public RespostaProxy buscar(URI destino, String range, boolean usarBuffer)
+    public void ligarBuffer() {
+        bufferAtivo = true;
+    }
+
+    public void desligarBuffer() {
+        bufferAtivo = false;
+        // Limpa para que "OFF" seja de fato sem buffer
+        buffer.limpar();
+    }
+
+    public boolean bufferEstaAtivo() {
+        return bufferAtivo;
+    }
+
+    public RespostaProxy buscar(URI destino, String range)
             throws IOException, InterruptedException {
 
-        boolean cacheavel = usarBuffer && range == null && !ehManifesto(destino);
+        boolean cacheavel = bufferAtivo && range == null && !ehManifesto(destino);
         String chave = destino.toString();
 
         if (cacheavel) {
@@ -47,13 +64,10 @@ public class ProxyService {
         String contentRange = resposta.headers().firstValue("Content-Range").orElse(null);
 
         String statusBuffer = "BYPASS";
-        if (cacheavel && resposta.statusCode() == 200) {
+        // Confere de novo: o buffer pode ter sido desligado durante o download
+        if (cacheavel && bufferAtivo && resposta.statusCode() == 200) {
             buffer.guardar(chave, resposta.body());
             statusBuffer = "MISS";
-        }
-
-        if (usarBuffer) {
-            preCarregador.agendarProximos(destino);
         }
 
         return new RespostaProxy(resposta.statusCode(), resposta.body(), tipo, contentRange, statusBuffer);
@@ -64,7 +78,11 @@ public class ProxyService {
     }
 
     private static String tipoPorExtensao(URI destino) {
-        return ehManifesto(destino) ? "application/dash+xml" : "application/octet-stream";
+        String caminho = destino.getPath() == null ? "" : destino.getPath();
+        if (caminho.endsWith(".mpd")) return "application/dash+xml";
+        if (caminho.endsWith(".m4v")) return "video/mp4";
+        if (caminho.endsWith(".m4a")) return "audio/mp4";
+        return "application/octet-stream";
     }
 
     public record RespostaProxy(int status, byte[] corpo, String contentType, String contentRange, String statusBuffer) {

@@ -39,8 +39,8 @@ public class BufferConfig implements WebMvcConfigurer {
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
                 .allowedOrigins(propriedades.origensPermitidas().toArray(String[]::new))
-                .allowedMethods("GET", "DELETE", "OPTIONS")
-                .allowedHeaders("Range", "X-Buffer")
+                .allowedMethods("GET", "POST", "DELETE", "OPTIONS")
+                .allowedHeaders("Range", "Content-Type")
                 .exposedHeaders("X-Buffer-Status", "Content-Range");
     }
 }
