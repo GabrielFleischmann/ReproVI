@@ -5,6 +5,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.*;
 import org.springframework.web.servlet.config.annotation.*;
 import com.ReproVI.midiaplayer.buffer.Pilha;
+import com.ReproVI.midiaplayer.buffer.PreCarregador;
 import com.ReproVI.midiaplayer.buffer.SegmentoBuffer;
 
 @Configuration
@@ -25,6 +26,14 @@ public class BufferConfig implements WebMvcConfigurer {
     @Bean
     Pilha<String> pilhaPreCarregamento() {
         return new Pilha<>(propriedades.capacidadePilha());
+    }
+
+    // Thread de pré-carregamento sobe com a aplicação, mas fica parada até o buffer ser ligado
+    @Bean(initMethod = "iniciar", destroyMethod = "parar")
+    PreCarregador preCarregador(Pilha<String> pilhaPreCarregamento, SegmentoBuffer segmentoBuffer,
+            HttpClient httpClient) {
+        long maxBytes = (long) propriedades.tamanhoMaximoMb() * 1024 * 1024;
+        return new PreCarregador(pilhaPreCarregamento, segmentoBuffer, httpClient, false, maxBytes);
     }
 
     @Bean

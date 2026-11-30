@@ -6,7 +6,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import org.springframework.stereotype.Service;
+import com.ReproVI.midiaplayer.buffer.PreCarregador;
 import com.ReproVI.midiaplayer.buffer.SegmentoBuffer;
+import com.ReproVI.midiaplayer.config.BufferProperties;
 
 @Service
 public class ProxyService {
@@ -15,21 +17,29 @@ public class ProxyService {
 
     private final HttpClient httpClient;
     private final SegmentoBuffer buffer;
+    private final PreCarregador preCarregador;
+    private final int segmentosAFrente;
 
     // O buffer começa desligado; só é ligado por requisição do usuário (POST /api/buffer)
     private volatile boolean bufferAtivo = false;
 
-    public ProxyService(HttpClient httpClient, SegmentoBuffer buffer) {
+    public ProxyService(HttpClient httpClient, SegmentoBuffer buffer, PreCarregador preCarregador,
+            BufferProperties propriedades) {
         this.httpClient = httpClient;
         this.buffer = buffer;
+        this.preCarregador = preCarregador;
+        this.segmentosAFrente = propriedades.segmentosAFrente();
     }
 
     public void ligarBuffer() {
         bufferAtivo = true;
+        preCarregador.setAtivo(true);
     }
 
     public void desligarBuffer() {
         bufferAtivo = false;
+        // Para o pré-carregamento antes de limpar, para não repor segmentos no buffer
+        preCarregador.setAtivo(false);
         // Limpa para que "OFF" seja de fato sem buffer
         buffer.limpar();
     }
@@ -45,6 +55,9 @@ public class ProxyService {
         String chave = destino.toString();
 
         if (cacheavel) {
+            // Agenda os próximos segmentos em segundo plano (HIT ou MISS)
+            preCarregador.agendarProximos(destino, segmentosAFrente);
+
             byte[] emCache = buffer.buscar(chave);
             if (emCache != null) {
                 return new RespostaProxy(200, emCache, tipoPorExtensao(destino), null, "HIT");
