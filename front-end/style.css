@@ -360,7 +360,8 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.25); }
     background: var(--destaque-suave);
 }
 
-.painel-estatisticas-container {
+.painel-estatisticas-container,
+.grafico-container {
     display: flex;
     flex-direction: column;
     padding: 18px 20px 14px;
@@ -368,6 +369,57 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.25); }
     background: var(--superficie);
     border: 1px solid var(--linha);
     border-radius: var(--raio-painel);
+}
+
+.grafico-container {
+    grid-column: 1 / -1;
+}
+
+.grafico-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.grafico-topo .painel-estatisticas-titulo {
+    margin: 0;
+}
+
+.grafico-acoes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-grafico {
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--texto-sec);
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-menu);
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+}
+
+.btn-grafico:hover {
+    color: var(--texto);
+    background: rgba(255, 255, 255, .12);
+}
+
+.btn-grafico.ativo {
+    color: #fff;
+    background: var(--sinal);
+    border-color: var(--sinal);
+}
+
+.chart-canvas {
+    display: block;
+    width: 100%;
+    height: 320px;
 }
 
 .painel-estatisticas-titulo {
@@ -426,6 +478,7 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.25); }
 
 @media (max-width: 1200px) {
     .align-content { grid-template-columns: 1fr; }
+    .grafico-container { grid-column: auto; }
 }
 
 @media (max-width: 640px) {
@@ -449,7 +502,10 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.25); }
 
     .toggle-buffer .rotulo { font-size: 12px; }
 
-    .painel-estatisticas-container { padding: 16px; font-size: 13px; }
+    .painel-estatisticas-container,
+    .grafico-container { padding: 16px; font-size: 13px; }
+
+    .chart-canvas { height: 260px; }
 
     .tabela-estatisticas td { white-space: normal; word-break: break-word; }
 }

@@ -110,9 +110,22 @@
                     </tbody>
                 </table>
             </aside>
+
+            <section id="secaoGrafico" class="grafico-container">
+                <div class="grafico-topo">
+                    <h3 class="painel-estatisticas-titulo">Métricas do Reprodutor</h3>
+                    <div class="grafico-acoes">
+                        <button id="btnLimparGrafico" class="btn-grafico" type="button">Limpar</button>
+                        <button id="btnToggleGrafico" class="btn-grafico ativo" type="button" aria-pressed="true">Ativo</button>
+                    </div>
+                </div>
+                <canvas id="canvasMetricas" class="chart-canvas"></canvas>
+            </section>
         </div>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/dashjs@4.7.4/dist/dash.all.min.js"></script>
     <script src="js/player.js"></script>
+    <script src="js/grafico.js"></script>
 </body>
 </html>
