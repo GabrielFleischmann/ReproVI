@@ -16,13 +16,29 @@ const formUrl = document.getElementById("formUrl");
 const urlVideo = document.getElementById("urlVideo");
 const urlStatus = document.getElementById("urlStatus");
 
-const player = dashjs.MediaPlayer().create();
-player.initialize(video, urlVideo.value, false);
+const API_BASE = "http://localhost:8080";
+const API_PROXY = `${API_BASE}/api/proxy/`;
 
 let arrastando = false;
 let timerControles;
 let bufferAtivo = false;
 let itemVelocidadeNormal;
+
+function viaProxy(url) {
+    if (url.startsWith(API_PROXY)) return url;
+    const u = new URL(url);
+    return `${API_PROXY}${u.protocol.slice(0, -1)}/${u.host}${u.pathname}${u.search}`;
+}
+
+const player = dashjs.MediaPlayer().create();
+player.extend("RequestModifier", () => ({
+    modifyRequestURL: url => viaProxy(url),
+    modifyRequestHeader: xhr => {
+        xhr.setRequestHeader("X-Buffer", bufferAtivo ? "on" : "off");
+        return xhr;
+    }
+}), true);
+player.initialize(video, urlVideo.value, false);
 
 function formatarTempo(segundos) {
     if (!isFinite(segundos)) return "0:00";
@@ -249,7 +265,7 @@ player.on(dashjs.MediaPlayer.events.STREAM_INITIALIZED, () => {
 });
 
 player.on(dashjs.MediaPlayer.events.ERROR, () => {
-    mostrarStatus("Não foi possível abrir esse vídeo. Confira se a URL aponta para um manifesto DASH (.mpd) acessível.", "erro");
+    mostrarStatus("Não foi possível abrir esse vídeo. Confira se o backend está rodando, se o host está em buffer.hosts-permitidos e se a URL aponta para um manifesto DASH (.mpd).", "erro");
 });
 
 document.addEventListener("keydown", e => {
