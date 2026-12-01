@@ -11,7 +11,6 @@ import com.ReproVI.midiaplayer.buffer.SegmentoBuffer;
 @Configuration
 @EnableConfigurationProperties(BufferProperties.class)
 public class BufferConfig implements WebMvcConfigurer {
-
     private final BufferProperties propriedades;
 
     public BufferConfig(BufferProperties propriedades) {
@@ -28,7 +27,6 @@ public class BufferConfig implements WebMvcConfigurer {
         return new Pilha<>(propriedades.capacidadePilha());
     }
 
-    // Thread de pré-carregamento sobe com a aplicação, mas fica parada até o buffer ser ligado
     @Bean(initMethod = "iniciar", destroyMethod = "parar")
     PreCarregador preCarregador(Pilha<String> pilhaPreCarregamento, SegmentoBuffer segmentoBuffer,
             HttpClient httpClient) {

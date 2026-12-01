@@ -12,7 +12,6 @@ import com.ReproVI.midiaplayer.config.BufferProperties;
 
 @Service
 public class ProxyService {
-
     private static final Duration TIMEOUT_REQUISICAO = Duration.ofSeconds(15);
 
     private final HttpClient httpClient;
@@ -20,7 +19,6 @@ public class ProxyService {
     private final PreCarregador preCarregador;
     private final int segmentosAFrente;
 
-    // O buffer começa desligado; só é ligado por requisição do usuário (POST /api/buffer)
     private volatile boolean bufferAtivo = false;
 
     public ProxyService(HttpClient httpClient, SegmentoBuffer buffer, PreCarregador preCarregador,
@@ -38,9 +36,7 @@ public class ProxyService {
 
     public void desligarBuffer() {
         bufferAtivo = false;
-        // Para o pré-carregamento antes de limpar, para não repor segmentos no buffer
         preCarregador.setAtivo(false);
-        // Limpa para que "OFF" seja de fato sem buffer
         buffer.limpar();
     }
 
@@ -50,12 +46,10 @@ public class ProxyService {
 
     public RespostaProxy buscar(URI destino, String range)
             throws IOException, InterruptedException {
-
         boolean cacheavel = bufferAtivo && range == null && !ehManifesto(destino);
         String chave = destino.toString();
 
         if (cacheavel) {
-            // Agenda os próximos segmentos em segundo plano (HIT ou MISS)
             preCarregador.agendarProximos(destino, segmentosAFrente);
 
             byte[] emCache = buffer.buscar(chave);
@@ -77,7 +71,6 @@ public class ProxyService {
         String contentRange = resposta.headers().firstValue("Content-Range").orElse(null);
 
         String statusBuffer = "BYPASS";
-        // Confere de novo: o buffer pode ter sido desligado durante o download
         if (cacheavel && bufferAtivo && resposta.statusCode() == 200) {
             buffer.guardar(chave, resposta.body());
             statusBuffer = "MISS";

@@ -16,7 +16,7 @@ const formUrl = document.getElementById("formUrl");
 const urlVideo = document.getElementById("urlVideo");
 const urlStatus = document.getElementById("urlStatus");
 
-const API_BASE = "http://localhost:8080";
+const API_BASE = window.location.origin;
 const API_PROXY = `${API_BASE}/api/proxy/`;
 const API_BUFFER = `${API_BASE}/api/buffer`;
 
@@ -35,7 +35,6 @@ const player = dashjs.MediaPlayer().create();
 player.extend("RequestModifier", () => ({
     modifyRequestURL: url => viaProxy(url)
 }), true);
-// Buffer do dash.js: mínimo quando o buffer está OFF, padrão do dash.js quando está ON
 const BUFFER_PLAYER_MINIMO = {
     stableBufferTime: 1,
     bufferTimeAtTopQuality: 1,
@@ -319,5 +318,4 @@ document.addEventListener("keydown", e => {
 
 preencherBarra(volume);
 atualizarBotaoBuffer();
-// O buffer começa desligado: garante que o backend também esteja OFF ao abrir a página
 alterarBuffer(false).catch(() => {});

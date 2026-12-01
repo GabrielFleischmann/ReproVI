@@ -1,5 +1,3 @@
-// Preenche a tabela de estatísticas com métricas do dash.js.
-// Funciona com o buffer ligado ou desligado, para permitir a comparação.
 (function () {
     if (typeof player === "undefined" || typeof dashjs === "undefined") return;
 
@@ -21,7 +19,6 @@
         return den ? num / den : num;
     }
 
-    // Representação (qualidade) que está sendo tocada agora para o tipo
     function representacaoAtual(tipo) {
         const streamInfo = player.getActiveStream && player.getActiveStream()?.getStreamInfo();
         if (!streamInfo) return {};
@@ -37,7 +34,6 @@
         return { adaptacao, rep };
     }
 
-    // Último segmento de mídia baixado com sucesso
     function ultimoSegmento(tipo) {
         const requisicoes = player.getDashMetrics().getHttpRequests(tipo) || [];
         for (let i = requisicoes.length - 1; i >= 0; i--) {
@@ -63,7 +59,6 @@
         const nivel = dashMetrics.getCurrentBufferLevel(tipo);
         escrever(`bufferLevel${s}`, `${(Number.isFinite(nivel) ? nivel : 0).toFixed(1)} s`);
 
-        // Vazão real medida no download dos segmentos (sobe quando o segmento vem do buffer do backend)
         const vazao = player.getAverageThroughput(tipo);
         escrever(`bitrate${s}`, `${Number.isFinite(vazao) ? Math.round(vazao) : 0} kbps`);
 
@@ -87,7 +82,6 @@
             const qualidade = video.getVideoPlaybackQuality ? video.getVideoPlaybackQuality() : null;
             escrever("framedropVideo", String(qualidade ? qualidade.droppedVideoFrames : 0));
         } else {
-            // Áudio não tem quadros: framerate e framedrop não se aplicam
             escrever("framerateAudio", VAZIO);
             escrever("framedropAudio", VAZIO);
         }
@@ -98,7 +92,6 @@
             try {
                 atualizarTipo(tipo);
             } catch {
-                // Stream ainda não pronto para esse tipo; tenta de novo no próximo ciclo
             }
         });
     }
